@@ -16,6 +16,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if test -e SOURCE.md; then echo "Baseline already imported."; exit 0; fi
           source_sha=48f7b7ffb40c52fcd174f555ecbb0544aa013b5a
           source_dir="$RUNNER_TEMP/reel-good-source"
           git init "$source_dir"
@@ -25,7 +26,7 @@ jobs:
             echo "Unexpected tracked environment file; aborting import."
             exit 1
           fi
-          git -C "$source_dir" archive "$source_sha" | tar -xf -
+          git -C "$source_dir" archive "$source_sha" | tar --exclude=".github/workflows" -xf -
           printf '%s\n' '# Source provenance' '' 'Imported from NiknaxTheGreek/flyrank-frontend-capstone, fe14-production-release.' 'Source commit: 48f7b7ffb40c52fcd174f555ecbb0544aa013b5a.' 'Git history was not imported. Previous release evidence is inherited, not capstone verification.' > SOURCE.md
           git add -A
           if git diff --cached --quiet; then exit 0; fi
