@@ -1,0 +1,25 @@
+{
+  "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/movies/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/movies",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pick-a-movie",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/favorites",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/index.html"
+    }
+  ]
+}
