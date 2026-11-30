@@ -1,0 +1,35 @@
+name: Import verified A14 snapshot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import pinned public production source without history
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_sha=48f7b7ffb40c52fcd174f555ecbb0544aa013b5a
+          source_dir="$RUNNER_TEMP/reel-good-source"
+          git init "$source_dir"
+          git -C "$source_dir" fetch --depth=1 https://github.com/NiknaxTheGreek/flyrank-frontend-capstone.git "$source_sha"
+          test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$source_sha"
+          if git -C "$source_dir" ls-tree -r --name-only "$source_sha" | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$'; then
+            echo "Unexpected tracked environment file; aborting import."
+            exit 1
+          fi
+          git -C "$source_dir" archive "$source_sha" | tar -xf -
+          printf '%s\n' '# Source provenance' '' 'Imported from NiknaxTheGreek/flyrank-frontend-capstone, fe14-production-release.' 'Source commit: 48f7b7ffb40c52fcd174f555ecbb0544aa013b5a.' 'Git history was not imported. Previous release evidence is inherited, not capstone verification.' > SOURCE.md
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Import pinned A14 production baseline (snapshot only)'
+          git push origin HEAD:main
