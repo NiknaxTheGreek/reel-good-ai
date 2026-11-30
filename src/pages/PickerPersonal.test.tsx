@@ -1,0 +1,12 @@
+import {render,screen,fireEvent,cleanup} from '@testing-library/react';
+import {MemoryRouter} from 'react-router-dom';
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+import PickerPage from './PickerPage';
+const state=vi.hoisted(()=>({user:{uid:'test-user'},movies:[] as any[]}));
+vi.mock('../contexts/AuthContext',()=>({useAuth:()=>({user:state.user,loading:false})}));
+vi.mock('../contexts/FavoritesContext',()=>({useFavorites:()=>({movies:state.movies,loading:false,error:'',retry:vi.fn(),isFavorite:()=>false,toggleFavorite:vi.fn()})}));
+const film={id:'tt1375666',title:'Inception',year:'2010',genre:'Sci-Fi',rating:8.8,posterUrl:''};
+beforeEach(()=>{state.movies=[];});afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+const open=()=>{render(<MemoryRouter><PickerPage/></MemoryRouter>);fireEvent.click(screen.getByRole('radio',{name:/For You/}));};
+it('handles an empty personal collection',()=>{open();expect(screen.getByText(/Save at least one movie/)).toBeInTheDocument();});
+it('sends only relevant saved-film metadata',async()=>{state.movies=[film];const fetcher=vi.fn(async(_url:string,_options:RequestInit)=>({ok:true,json:async()=>({results:[],notice:'No verified matches.'})}));vi.stubGlobal('fetch',fetcher);open();fireEvent.click(screen.getByRole('button',{name:'Find movies'}));expect(await screen.findByText('No verified matches.')).toBeInTheDocument();const input=JSON.parse(String(fetcher.mock.calls[0][1].body));expect(input.favorites).toEqual([{id:film.id,title:film.title,year:film.year,genre:film.genre}]);expect(JSON.stringify(input)).not.toContain('test-user');});
