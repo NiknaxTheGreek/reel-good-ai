@@ -8,6 +8,16 @@ Reel Good is a responsive movie discovery application designed to make choosing 
 
 The project extends the [original Reel Good movie application](https://github.com/NiknaxTheGreek/flyrank-frontend-capstone/tree/fe14-production-release), developed during the Frontend AI Engineering programme. The original application was built using React, TypeScript and Vite, with OMDb providing movie information, Firebase handling authentication and saved favourites, and Google Gemini powering AI-assisted movie discovery.
 
+## Target audience
+
+Reel Good is designed for movie enthusiasts, casual viewers, couples, families and groups of friends who want to discover films suited to their preferences and viewing circumstances.
+
+## Project motivation
+
+Choosing a movie can be surprisingly time-consuming, particularly when multiple viewers have different preferences. Traditional movie search tools are useful for finding known titles but offer limited assistance with deciding what to watch.
+
+Reel Good was developed to address this problem by combining AI-driven recommendations with verified movie information, individual preferences, group decision-making and personal viewing tastes.
+
 ## AI Movie Picker
 
 Reel Good extends conventional movie discovery through a unified recommendation interface with three complementary modes.
