@@ -21,5 +21,10 @@
       "source": "/account",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/recommend.mjs": {
+      "maxDuration": 60
+    }
+  }
 }

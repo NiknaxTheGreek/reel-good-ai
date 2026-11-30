@@ -12,9 +12,7 @@ function Protected({children}:{children:ReactNode}) {
   if(loading) return <p role="status">Checking sign-in…</p>;
   return user ? children : <Navigate replace to={'/account?returnTo='+encodeURIComponent(location.pathname+location.search)}/>;
 }
-function Picker() {
-  return <section className="intro"><p className="eyebrow">Your cinema concierge</p><h1 tabIndex={-1}>AI Movie Picker</h1><p>Watch Alone, Watch Together and For You are being developed. In the meantime, find a film in the catalogue.</p><Link className="button button-primary" to="/movies">Explore movies</Link></section>;
-}
+const Picker = lazy(() => import('./pages/PickerPage'));
 function Shell(){
   const {pathname}=useLocation(); const {user}=useAuth(); const first=useRef(true); const main=useRef<HTMLElement>(null);
   useEffect(()=>{document.title='Reel Good | '+(pathname==='/account'?'Account':pathname==='/favorites'?'Favourites':pathname==='/pick-a-movie'?'AI Movie Picker':'Movies');if(!first.current) main.current?.focus();first.current=false;},[pathname]);
