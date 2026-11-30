@@ -2,6 +2,8 @@
 
 **Your Personal AI Cinema Concierge**
 
+[Launch Reel Good](https://reel-good-ai.vercel.app) · [Technical report](REPORT.md) · [Verification workflow](https://github.com/NiknaxTheGreek/reel-good-ai/actions/workflows/verify.yml)
+
 Reel Good is a responsive movie discovery application designed to make choosing a film easier. Users can browse and search for movies, explore film details, create an account and manage personal favourites. The application combines factual movie information with artificial intelligence to help users find films that suit their interests, mood and available viewing time.
 
 The project extends the [original Reel Good movie application](https://github.com/NiknaxTheGreek/flyrank-frontend-capstone/tree/fe14-production-release), developed during the Frontend AI Engineering programme. The original application was built using React, TypeScript and Vite, with OMDb providing movie information, Firebase handling authentication and saved favourites, and Google Gemini powering AI-assisted movie discovery.
@@ -20,7 +22,7 @@ Each mode returns a concise selection of films with spoiler-free explanations of
 
 ## Development approach
 
-The project follows four stages, from a clean application structure to a production-ready release.
+The project was developed in four stages, from a clean application structure to a production-ready release.
 
 ### 1. Application consolidation
 
@@ -36,7 +38,7 @@ The recommendation prompt focuses on movie discovery, respects user constraints,
 
 ### 3. Testing, accessibility and deployment
 
-Vitest and React Testing Library cover recommendation logic, components and failure states, while Playwright exercises critical user journeys. GitHub Actions automates type checking, testing and production builds. Lighthouse and axe assess mobile performance and accessibility, supplemented by manual keyboard and responsive-layout checks.
+Vitest and React Testing Library cover recommendation logic, components and failure states, while Playwright exercises critical user journeys. GitHub Actions automates type checking, testing and production builds. Lighthouse and axe assess mobile performance and accessibility, supplemented by automated keyboard-focus and responsive-layout checks.
 
 The application uses labelled controls, visible focus, accessible loading and error feedback, and responsive layouts. Invalid requests, unavailable providers, empty favourites and unmatched recommendations are handled explicitly. API keys remain server-side, with request limits and timeouts to reduce abuse and prevent indefinite loading.
 
@@ -44,7 +46,7 @@ Vercel provides the production deployment, with runtime logs for monitoring and 
 
 ### 4. Documentation and release verification
 
-The README records the product, architecture and setup. A single REPORT.md consolidates testing evidence, measured performance and accessibility results, the deployment checklist, operational limitations and project reflection.
+The README records the product, architecture and setup. The [technical report](REPORT.md) consolidates testing evidence, measured performance and accessibility results, the deployment checklist, operational limitations and project reflection.
 
 ## Architecture
 
@@ -84,7 +86,15 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Open `http://localhost:5173`. The Vite development middleware serves the same movie and recommendation handlers used by Vercel.
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+For the full browser, coverage and Lighthouse verification, see the [GitHub Actions workflow](.github/workflows/verify.yml) and its downloadable evidence.
 
 The server requires OMDb and Gemini API keys. Firebase web configuration enables authentication and favourites. The Firebase project requires email/password authentication, Realtime Database and user-scoped database rules.
 
@@ -94,4 +104,6 @@ Recommendations depend on the quality and availability of external services. OMD
 
 ## Release evidence
 
-This README defines the intended final product and implementation approach. The application is being rebuilt in this repository; live URLs, verified test results, audit scores and the completed release report will be added after implementation and validation.
+The application is deployed on Vercel. On 30 November 2026 the project owner confirmed successful live use of all three AI modes. The configured production deployment was independently verified as READY. The automated verification of the deployed application code passed 23 unit/component tests and six desktop/mobile browser tests. Six of eight UI component/page files met the 50% line-coverage threshold (75% of files); overall source line coverage was 45.56%. Local mobile Lighthouse performance and accessibility scores were 100/100 for both the catalogue and picker. Automated axe checks reported zero violations in the tested states. These results do not establish full WCAG conformance or configured-production Lighthouse scores.
+
+See the [technical report](REPORT.md) for evidence, test boundaries, deployment and rollback procedures, and reflection.

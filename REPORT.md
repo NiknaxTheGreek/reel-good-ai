@@ -1,0 +1,107 @@
+# Reel Good — Technical Report
+
+**Frontend AI Engineering capstone | Nicholas Perikli | 30 November 2026**
+
+[Live application](https://reel-good-ai.vercel.app) · [Source repository](https://github.com/NiknaxTheGreek/reel-good-ai) · [Automated verification evidence](https://github.com/NiknaxTheGreek/reel-good-ai/actions/runs/46502503639)
+
+## 1. Purpose and delivered product
+
+Reel Good helps people choose films rather than simply search by title. The responsive catalogue, search, details, account and favourites support three distinct AI decision-support modes. The application extends the previous movie discovery implementation while keeping this repository focused on the delivered product.
+
+| Mode | Input | Output |
+| --- | --- | --- |
+| Watch Alone | Individual mood, genre and available time | A shortlist with tailored, spoiler-free explanations |
+| Watch Together | Preferences from two to four viewers | A shared shortlist with reasoning about compatibility and compromises |
+| For You | Saved favourites from the signed-in account | New suggestions informed by recurring tastes, excluding saved titles |
+
+AI adds contextual interpretation, preference reconciliation and personalised reasoning, rather than a generic chatbot interface. The owner confirmed all three modes work in the configured live application on 30 November 2026. This is manual acceptance evidence, not an independently recorded end-to-end test trace.
+
+## 2. Implementation and design rationale
+
+The four development stages were application consolidation, AI recommendation integration, verification/deployment, and documentation/release. React 18, TypeScript, Vite and CSS provide the UI. The catalogue, details and results share reusable movie cards. React Router handles navigation; Firebase Auth and Realtime Database provide account state and UID-scoped favourites.
+
+The Node.js server exposes two handlers: GET /api/movies for OMDb catalogue/search/details and POST /api/recommend for the shared recommendation engine. Zod validates bounded mode-specific inputs. Gemini generates structured candidate titles, years and reasons; the server checks candidates against OMDb, normalises titles, checks year and applicable runtime/genre constraints, removes duplicates and excludes existing favourites for personalisation. The model is not treated as a factual movie database. The result contains verified metadata plus the model's subjective explanation. A maximum of five recommendations and twenty saved inputs bound processing. The default model is gemini-3.5-flash-lite and can be overridden with GEMINI_MODEL.
+
+The frontend never receives the private OMDb or Gemini API keys. Firebase web configuration is intentionally client-side; database authorization relies on authenticated UID-scoped rules, not secrecy of that configuration. Personalisation transmits relevant favourite metadata rather than credentials or account identifiers. The API validates input but does not independently authenticate personalisation requests; client sign-in is a UX gate and database access is enforced by Firebase. In-memory request limits (recommendation 12/minute, movie lookup 60/minute) and bounded provider timeouts mitigate misuse and hanging requests, but are per-instance rather than distributed. Structured errors and empty-result states communicate provider failures rather than inventing results.
+
+## 3. Verification and evidence
+
+Automated evidence: [successful workflow run 46502503639](https://github.com/NiknaxTheGreek/reel-good-ai/actions/runs/46502503639), application commit [8f71737](https://github.com/NiknaxTheGreek/reel-good-ai/commit/8f717374d210a5fd48283d67b66179c34d90962d). Download verification-evidence from the workflow artifacts for coverage summary, Lighthouse JSON and browser results while artifacts remain available.
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| TypeScript / production build | Pass | npm typecheck and build |
+| Vitest | 23/23 passed; 5 suites | Server logic, UI and personalisation |
+| Playwright | 6/6 passed | Three journeys each on desktop and mobile Chromium |
+| UI file coverage | 6/8 = 75% | Component/page files with at least 50% line coverage |
+| Overall source line coverage | 45.56% | All instrumented source files; not 75% |
+| axe | Zero violations | Tested catalogue, details, picker, guard and provider-error states |
+| Keyboard and layout | Pass | Skip link, focus transfer and no horizontal overflow in tested states |
+| Live acceptance | Owner confirmed all three modes | 30 November 2026; manual confirmation, not automated provider tests |
+
+The browser suite mocks OMDb and recommendation responses for repeatability. It checks search/details, solo/group results, the unauthenticated personalisation guard, keyboard navigation and provider-error recovery. Personalisation has component-level tests. It does not replace a live signed-in browser test.
+
+### Coverage breakdown
+
+| UI file | Line coverage |
+| --- | ---: |
+| FavoriteButton | 64.58% |
+| MovieCard | 97.05% |
+| MoviePoster | 59.25% |
+| AccountPage | 24.48% |
+| CatalogPage | 100% |
+| FavoritesPage | 0% |
+| MovieDetailsPage | 100% |
+| PickerPage | 93.05% |
+
+The component-file gate exceeds the 50% target; account and favourites are the main gaps. CI installs pinned audit dependencies separately from the application lockfile.
+
+### Mobile Lighthouse
+
+| Route | Performance | Accessibility | Best practices | SEO |
+| --- | ---: | ---: | ---: | ---: |
+| Catalogue (/) | 100 | 100 | 96 | 91 |
+| Picker (/pick-a-movie) | 100 | 100 | 100 | 91 |
+
+Scores are from the local production build with providers unconfigured, not the configured production site. The performance gate is 85 and the accessibility gate is 90. WCAG 2.0/2.1 A and AA axe tags were applied in tested states; zero automated violations and Lighthouse scores do not prove full WCAG AA compliance. Full manual screen-reader review and live-provider performance testing remain outside the recorded evidence.
+
+### Audit-led refinement
+
+Both pages met the performance and accessibility budgets but scored 91 for SEO. Inspection of the source tree showed no explicit robots.txt. The submission adds a permissive robots.txt to supply a valid crawler policy for public pages; this targets an identified repository omission and the weaker SEO dimension. The exact cause of the previous SEO score has not been established from the aggregate scores alone. The next CI audit measures the effect rather than assuming a score improvement. The account and favourites pages remain protected by application/database controls, not robots.txt.
+
+## 4. Deployment and operations
+
+Production is hosted on Vercel under the independently linked reel-good-ai project. On 30 November 2026 deployment [dpl_AAN4qtnjwvWiQA4eXwNbQwZPDLXD](https://vercel.com/niknaxthegreek/reel-good-ai/AAN4qtnjwvWiQA4eXwNbQwZPDLXD) was verified READY on the application commit above. The stable domain is [reel-good-ai.vercel.app](https://reel-good-ai.vercel.app).
+
+| Release item | Status |
+| --- | --- |
+| Standalone repository and lockfile | Complete |
+| Git-linked Vercel production build | READY on verified application commit |
+| Seven required production environment variable names | Present; values not inspected |
+| Owner live confirmation of all three modes | Received |
+| Automated CI, coverage and accessibility evidence | Passed as recorded above |
+| Full configured production Lighthouse / screen-reader audit | Not independently recorded |
+| Rollback procedure | Documented; not exercised |
+| Runtime monitoring | Vercel runtime logs; no external monitoring configured or verified |
+
+The scoped runtime-log query for error/fatal levels over the preceding 30 minutes returned no rows for the verified deployment; this is a limited observation, not proof that no errors occurred.
+
+### Reproduce or deploy
+
+Use Node.js 24, npm ci, and the .env.example template. Configure OMDB_API_KEY and GEMINI_API_KEY on the server, and the five VITE_FIREBASE_* web configuration variables. Enable Firebase email/password authentication and Realtime Database with the supplied UID-scoped rules, and authorize the production domain. Run npm run typecheck, npm test and npm run build. Run the Verify Reel Good GitHub Actions workflow for full checks. Import the repository as a Vite project on Vercel and configure variables directly in its dashboard, then deploy. Never commit private provider keys or test passwords.
+
+For changes, review CI evidence and test a preview with appropriately scoped credentials before accepting a production release. The current Git integration builds main automatically; a Vercel enforced deployment check has not been verified. Production credentials are configured only for production.
+
+### Rollback and recovery
+
+If a release regresses, open the new project's Vercel Deployments page, identify the last known-good configured production deployment by commit and smoke-test evidence, and use the dashboard's rollback action. Confirm the stable domain, movie search, all three modes, sign-in and favourites. Revert the offending Git commit before resuming normal deployment. Do not roll back Firebase user data as part of an application rollback. If the issue is a provider key or quota, correct the configuration rather than repeatedly redeploying. Inspect runtime logs for provider failures without recording secrets. The earlier unconfigured deployment is not a valid functional rollback target.
+
+## 5. Reflection and limitations
+
+A shared recommendation contract avoids three duplicated applications while making the modes meaningfully different. The combination of model reasoning and deterministic movie verification reduces invented factual metadata and enables traceable recommendations. Restricting inputs, results, timeouts and error handling keeps the system responsive and understandable. Automated tests exposed the need to separate deterministic verification from live provider behavior; the final owner acceptance complements but does not replace that evidence.
+
+The main trade-offs are external provider availability and quotas, subjective taste, sparse favourites, compromises between viewers and limited coverage of account and favourites pages. Runtime throttling is local to an instance. The app does not promise regional streaming availability or perfect recommendations. Future improvements include distributed abuse controls, richer account/favourites tests, real-provider smoke tests using securely managed test accounts, an independent configured-production audit and broader assistive-technology testing.
+
+## 6. Conclusion
+
+The submitted application delivers a focused movie discovery experience with three useful AI recommendation modes, a production deployment and reproducible automated verification. The evidence above identifies both demonstrated functionality and remaining validation limits, rather than claiming that every production or accessibility scenario has been exhaustively tested.
