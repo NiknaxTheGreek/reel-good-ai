@@ -114,6 +114,13 @@ Recommendations depend on the quality and availability of external services. OMD
 
 ## Release evidence
 
-The application is deployed on Vercel. On 30 November 2026 the project owner confirmed successful live use of all three AI modes. The configured production deployment was independently verified as READY. The automated verification of the deployed application code passed 23 unit/component tests and six desktop/mobile browser tests. Six of eight UI component/page files met the 50% line-coverage threshold (75% of files); overall source line coverage was 45.56%. Local mobile Lighthouse performance and accessibility scores were 100/100 for both the catalogue and picker. Automated axe checks reported zero violations in the tested states. These results do not establish full WCAG conformance or configured-production Lighthouse scores.
+The application is deployed on Vercel. On 30 November 2026 the project owner confirmed successful live use of all three AI modes. The configured production deployment was independently verified as READY. The automated verification of the deployed application code passed 23 unit/component tests and six desktop/mobile browser tests. Six of eight UI component/page files met the 50% line-coverage threshold (75% of files); overall source line coverage was 45.56%. The [final verification run](https://github.com/NiknaxTheGreek/reel-good-ai/actions/runs/46521159496) passed on 30 November 2026. Local mobile Lighthouse scores were:
+
+| Route | Performance | Accessibility | Best practices | SEO |
+| --- | ---: | ---: | ---: | ---: |
+| Catalogue | 100 | 100 | 96 | 100 |
+| AI Movie Picker | 100 | 100 | 100 | 100 |
+
+Adding `public/robots.txt` between the baseline and final audits was followed by a measured SEO improvement from 91 to 100 on both routes. Automated axe checks reported zero violations in the tested states. These results do not establish full WCAG conformance or configured-production Lighthouse scores.
 
 See the [technical report](REPORT.md) for evidence, test boundaries, deployment and rollback procedures, and reflection.

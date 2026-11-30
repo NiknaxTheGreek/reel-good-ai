@@ -2,7 +2,7 @@
 
 **Frontend AI Engineering capstone | Nicholas Perikli | 30 November 2026**
 
-[Live application](https://reel-good-ai.vercel.app) · [Source repository](https://github.com/NiknaxTheGreek/reel-good-ai) · [Automated verification evidence](https://github.com/NiknaxTheGreek/reel-good-ai/actions/runs/46502503639)
+[Live application](https://reel-good-ai.vercel.app) · [Source repository](https://github.com/NiknaxTheGreek/reel-good-ai) · [Final automated verification evidence](https://github.com/NiknaxTheGreek/reel-good-ai/actions/runs/46521159496)
 
 ## 1. Purpose and delivered product
 
@@ -26,7 +26,7 @@ The frontend never receives the private OMDb or Gemini API keys. Firebase web co
 
 ## 3. Verification and evidence
 
-Automated evidence: [successful workflow run 46502503639](https://github.com/NiknaxTheGreek/reel-good-ai/actions/runs/46502503639), application commit [8f71737](https://github.com/NiknaxTheGreek/reel-good-ai/commit/8f717374d210a5fd48283d67b66179c34d90962d). Download verification-evidence from the workflow artifacts for coverage summary, Lighthouse JSON and browser results while artifacts remain available.
+Automated evidence: [final successful workflow run 46521159496](https://github.com/NiknaxTheGreek/reel-good-ai/actions/runs/46521159496), verified commit [d283d7e](https://github.com/NiknaxTheGreek/reel-good-ai/commit/d283d7ec60e4f26a951a5c9d81509c9d4dd3cdea), completed 30 November 2026 (UTC). Download the `verification-evidence` artifact (ID 15426498985) from that run for coverage summary, Lighthouse JSON and browser results while artifacts remain available. The [baseline workflow run](https://github.com/NiknaxTheGreek/reel-good-ai/actions/runs/46502503639) provides the pre-improvement comparison.
 
 | Check | Result | Scope |
 | --- | --- | --- |
@@ -60,14 +60,21 @@ The component-file gate exceeds the 50% target; account and favourites are the m
 
 | Route | Performance | Accessibility | Best practices | SEO |
 | --- | ---: | ---: | ---: | ---: |
-| Catalogue (/) | 100 | 100 | 96 | 91 |
-| Picker (/pick-a-movie) | 100 | 100 | 100 | 91 |
+| Catalogue (/) | 100 | 100 | 96 | 100 |
+| Picker (/pick-a-movie) | 100 | 100 | 100 | 100 |
 
 Scores are from the local production build with providers unconfigured, not the configured production site. The performance gate is 85 and the accessibility gate is 90. WCAG 2.0/2.1 A and AA axe tags were applied in tested states; zero automated violations and Lighthouse scores do not prove full WCAG AA compliance. Full manual screen-reader review and live-provider performance testing remain outside the recorded evidence.
 
 ### Audit-led refinement
 
-Both pages met the performance and accessibility budgets but scored 91 for SEO. Inspection of the source tree showed no explicit robots.txt. The submission adds a permissive robots.txt to supply a valid crawler policy for public pages; this targets an identified repository omission and the weaker SEO dimension. The exact cause of the previous SEO score has not been established from the aggregate scores alone. The next CI audit measures the effect rather than assuming a score improvement. The account and favourites pages remain protected by application/database controls, not robots.txt.
+Both pages met the performance and accessibility budgets but initially scored 91 for SEO. Inspection of the source tree showed no explicit `robots.txt`. Commit `d283d7e` added `public/robots.txt` to supply a crawler policy for public pages, with account and favourites paths excluded from crawling. The final CI audit measured the following before/after results:
+
+| Route | Baseline SEO | Final SEO | Change |
+| --- | ---: | ---: | ---: |
+| Catalogue | 91 | 100 | +9 points |
+| AI Movie Picker | 91 | 100 | +9 points |
+
+Performance, accessibility and best-practices scores remained unchanged. The crawler-policy addition was the only application asset change between the two audited commits; documentation was also updated. This is measured evidence of improvement following the change, not proof of the exact original Lighthouse diagnostic from aggregate scores alone. The account and favourites pages rely on application/database controls for access protection, not robots.txt.
 
 ## 4. Deployment and operations
 
