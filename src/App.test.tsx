@@ -1,0 +1,13 @@
+import {render,screen,fireEvent,cleanup,waitFor} from '@testing-library/react';
+import {MemoryRouter} from 'react-router-dom';
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+import App from './App';
+const film={id:'tt1375666',title:'Inception',year:'2010',genre:'Sci-Fi',rating:8.8,posterUrl:'',plot:'A dream heist.',runtime:'148 min'};
+beforeEach(()=>{vi.stubGlobal('fetch',vi.fn(async(url:string)=>{const p=new URL(url,'http://localhost').searchParams;const q=p.get('q');return {ok:true,json:async()=>q?{movies:q==='empty'?[]:[film],total:q==='empty'?0:1}:{movie:p.get('id')===film.id?film:null}};}));});
+afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+const open=(path='/movies')=>render(<MemoryRouter initialEntries={[path]}><App/></MemoryRouter>);
+it('renders a compact accessible catalogue and searches by title',async()=>{open();expect(screen.getByRole('heading',{level:1})).toHaveTextContent('Find your next');expect(await screen.findByRole('link',{name:'View Inception'})).toBeInTheDocument();fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Inception'}});fireEvent.click(screen.getByRole('button',{name:'Search'}));await waitFor(()=>expect(screen.getByRole('heading',{name:'Search results'})).toBeInTheDocument());expect(await screen.findByRole('link',{name:'View Inception'})).toBeInTheDocument();});
+it('renders empty search and allows recovery',async()=>{open('/movies?q=empty');expect(await screen.findByText('No movies found. Try another title.')).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Clear'}));expect(await screen.findByRole('link',{name:'View Inception'})).toBeInTheDocument();});
+it('opens verified movie details and sign-in link',async()=>{open('/movies/tt1375666');expect(await screen.findByRole('heading',{name:'Inception'})).toBeInTheDocument();expect(screen.getByRole('link',{name:'Sign in to save Inception'})).toBeInTheDocument();});
+it('redirects signed-out users from favourites',async()=>{open('/favorites');expect(await screen.findByRole('heading',{name:'Account'})).toBeInTheDocument();});
+it('exposes a truthful error and retry when provider is unavailable',async()=>{vi.stubGlobal('fetch',vi.fn(async()=>({ok:false,json:async()=>({error:'Provider unavailable'})})));open('/movies?q=Inception');expect(await screen.findByRole('alert')).toHaveTextContent('Provider unavailable');expect(screen.getByRole('button',{name:'Retry'})).toBeEnabled();});

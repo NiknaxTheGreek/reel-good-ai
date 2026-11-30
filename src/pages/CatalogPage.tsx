@@ -1,0 +1,19 @@
+import {useEffect,useState,type FormEvent} from 'react';
+import {Link,useSearchParams} from 'react-router-dom';
+import MovieCard from '../components/MovieCard';
+import {getMovie,searchMovies} from '../services/movies';
+import type {Movie} from '../types/movie';
+const featured=['tt1375666','tt0816692','tt2543164','tt0110912','tt0468569','tt6751668'];
+export default function CatalogPage(){
+  const [params,setParams]=useSearchParams();const q=(params.get('q')||'').trim();const page=Math.max(1,Math.min(100,Math.floor(Number(params.get('page'))||1)));
+  const [term,setTerm]=useState(q);const [movies,setMovies]=useState<Movie[]>([]);const [total,setTotal]=useState(0);const [busy,setBusy]=useState(true);const [error,setError]=useState('');const [warning,setWarning]=useState('');const [retry,setRetry]=useState(0);
+  useEffect(()=>setTerm(q),[q]);
+  useEffect(()=>{const controller=new AbortController();setBusy(true);setError('');setWarning('');setMovies([]);setTotal(0);
+    void (async()=>{try{
+      if(q){const result=await searchMovies(q,page,controller.signal);if(!controller.signal.aborted){setMovies(result.movies);setTotal(result.total);}}
+      else {const settled=await Promise.allSettled(featured.map(id=>getMovie(id,controller.signal)));if(controller.signal.aborted)return;const found=settled.flatMap(x=>x.status==='fulfilled'&&x.value.movie?[x.value.movie]:[]);if(!found.length)throw new Error('Movie catalogue unavailable. Try a search or retry.');setMovies(found);setTotal(found.length);if(found.length<featured.length)setWarning('Some featured films could not be loaded.');}
+    }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'Could not load movies.');}finally{if(!controller.signal.aborted)setBusy(false);}})();return()=>controller.abort();
+  },[q,page,retry]);
+  function submit(e:FormEvent){e.preventDefault();const value=term.trim();if(value.length>=2){if(value===q&&page===1)setRetry(n=>n+1);else setParams({q:value,page:'1'});}}
+  return <><section className="intro hero"><p className="eyebrow">Your personal cinema concierge</p><h1 tabIndex={-1}>Find your next favourite film.</h1><p>Search the world of cinema, discover something new, or save the films you love.</p><form role="search" onSubmit={submit} className="search-form"><label htmlFor="movie-search">Search movies by title</label><div className="search-controls"><input id="movie-search" type="search" value={term} onChange={e=>setTerm(e.target.value)} minLength={2} maxLength={100} required placeholder="Try Interstellar"/><button className="button button-primary">Search</button>{q&&<button type="button" className="button button-secondary" onClick={()=>setParams({})}>Clear</button>}</div></form><Link to="/pick-a-movie" className="text-link">Not sure what to watch? Explore AI Picker →</Link></section><section aria-labelledby="catalog-heading"><div className="section-heading"><h2 id="catalog-heading">{q?'Search results':'Featured films'}</h2><span role="status">{busy?'Loading…':error?'Unavailable':total+' movies'}</span></div>{warning&&<p role="status">{warning}</p>}{error?<div className="empty-state"><p role="alert">{error}</p><button className="button button-secondary" onClick={()=>setRetry(n=>n+1)}>Retry</button></div>:busy?<p role="status">Fetching movies…</p>:movies.length?<div className="movie-grid">{movies.map((movie,i)=><MovieCard key={movie.id} movie={movie} priority={i<2}/>)}</div>:<p>No movies found. Try another title.</p>}{q&&!busy&&!error&&total>10&&<nav className="pagination" aria-label="Search result pages"><button disabled={page<=1} onClick={()=>setParams({q,page:String(page-1)})}>Previous</button><span>Page {page} of {Math.min(100,Math.ceil(total/10))}</span><button disabled={page>=Math.min(100,Math.ceil(total/10))} onClick={()=>setParams({q,page:String(page+1)})}>Next</button></nav>}</section></>;
+}
