@@ -41,6 +41,21 @@ Automated evidence: [final successful workflow run 46521159496](https://github.c
 
 The browser suite mocks OMDb and recommendation responses for repeatability. It checks search/details, solo/group results, the unauthenticated personalisation guard, keyboard navigation and provider-error recovery. Personalisation has component-level tests. It does not replace a live signed-in browser test.
 
+### Recorded test output
+
+The following extracts are from the successful CI job [142209986581](https://github.com/NiknaxTheGreek/reel-good-ai/actions/runs/46521159496/job/142209986581). Timestamps and terminal colours are omitted; the coverage line is shortened to its aggregate fields.
+
+```text
+Test Files  5 passed (5)
+Tests  23 passed (23)
+COMPONENT_COVERAGE {"files":8,"atLeast50PercentLineCoverage":6,"percent":75,"overall":45.56}
+6 passed (7.7s)
+LIGHTHOUSE_MOBILE home {"performance":100,"accessibility":100,"best-practices":96,"seo":100}
+LIGHTHOUSE_MOBILE picker {"performance":100,"accessibility":100,"best-practices":100,"seo":100}
+```
+
+The [browser test source](e2e/product.spec.ts) asserts an empty axe violations array for WCAG 2.0/2.1 A and AA tags and checks horizontal overflow. All six browser tests passed, including those assertions. This establishes zero detected violations in the tested states, not full manual WCAG conformance. The provider-error test uses a mocked HTTP 503 with the message `Provider unavailable` and asserts that the message appears in an alert. The signed-in live modes were confirmed separately by the project owner.
+
 ### Coverage breakdown
 
 | UI file | Line coverage |
@@ -98,6 +113,24 @@ The scoped runtime-log query for error/fatal levels over the preceding 30 minute
 Use Node.js 24, npm ci, and the .env.example template. Configure OMDB_API_KEY and GEMINI_API_KEY on the server, and the five VITE_FIREBASE_* web configuration variables. Enable Firebase email/password authentication and Realtime Database with the supplied UID-scoped rules, and authorize the production domain. Run npm run typecheck, npm test and npm run build. Run the Verify Reel Good GitHub Actions workflow for full checks. Import the repository as a Vite project on Vercel and configure variables directly in its dashboard, then deploy. Never commit private provider keys or test passwords.
 
 For changes, review CI evidence and test a preview with appropriately scoped credentials before accepting a production release. The current Git integration builds main automatically; a Vercel enforced deployment check has not been verified. Production credentials are configured only for production.
+
+### Safe failure and user-visible states
+
+The following examples are implemented in [PickerPage.tsx](src/pages/PickerPage.tsx) and [recommend.mjs](api/recommend.mjs). They describe actual UI/API messages, not claims that every failure was manually triggered in production.
+
+| Scenario | Message or state | Safe behaviour |
+| --- | --- | --- |
+| Missing preferences or invalid runtime | “Describe what you want to watch.” / “Enter a maximum runtime between 30 and 300 minutes.” | Client validation prevents the invalid request; the API also validates inputs. |
+| AI provider unavailable (HTTP 502) | “The AI recommendation service is unavailable. Try again.” | No invented fallback recommendations; the UI exposes an alert and Retry recommendations button. |
+| Provider quota exceeded (HTTP 429) | “AI quota is temporarily unavailable. Try again later.” | Returns retry guidance and Retry-After header; per-instance limits also bound calls. |
+| Missing provider configuration (HTTP 503) | “Movie recommendations are not configured on this deployment.” | No AI request is attempted; the user receives an explicit error. |
+| Candidate cannot be verified or fails constraints | “Some suggestions could not be verified or did not meet your constraints.” | Only verified, constraint-matching films are displayed. |
+| Empty suggestion list | “No verified matches. Try broadening your preferences.” | No fabricated film cards; user can adjust preferences. |
+| Personalisation without sign-in | “Sign in to receive recommendations from your saved favourites.” | No personalisation submission; provides a sign-in link. |
+| No saved favourites | “Save at least one movie to get personalised recommendations.” | Provides a Browse movies link. |
+| Request in progress or cancelled | “Generating recommendations and checking movie details…” / “Request cancelled. You can try again.” | Status feedback, disabled submit and cancellation; stale requests cannot overwrite newer results. |
+
+Provider operations are bounded by a 40-second recommendation deadline and nine-second per-film OMDb verification timeout. Loading and non-error notices use status roles; error messages use alert roles. The UI clears obsolete results when switching modes and clears personalisation results when account identity changes. Provider failure, validation and filtering are exercised through automated tests; not every listed failure state has a separate recorded browser audit.
 
 ### Rollback and recovery
 

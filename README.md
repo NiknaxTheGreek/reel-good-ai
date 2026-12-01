@@ -136,6 +136,10 @@ For coverage, browser tests and Lighthouse, see the [GitHub Actions workflow](.g
 
 Recommendations depend on the quality and availability of external services. OMDb does not provide reliable regional streaming availability, and AI explanations are subjective rather than guaranteed measures of personal taste. Personalised recommendations are limited by the user's saved favourites. Group recommendations balance stated preferences but cannot guarantee that every viewer will enjoy a film.
 
+## Future improvements
+
+Extend automated coverage of account and favourites, add configured-production smoke tests and independent assistive-technology audits, and move per-instance rate limiting to a distributed mechanism. See [REPORT.md](REPORT.md) for the current evidence and limitations.
+
 ## Release evidence
 
 The application is deployed on Vercel. On 30 November 2026 the project owner confirmed successful live use of all three AI modes. The configured production deployment was independently verified as READY. The automated verification of the deployed application code passed 23 unit/component tests and six desktop/mobile browser tests. Six of eight UI component/page files met the 50% line-coverage threshold (75% of files); overall source line coverage was 45.56%. The [final verification run](https://github.com/NiknaxTheGreek/reel-good-ai/actions/runs/46521159496) passed on 30 November 2026. Local mobile Lighthouse scores were:
@@ -147,4 +151,4 @@ The application is deployed on Vercel. On 30 November 2026 the project owner con
 
 Adding `public/robots.txt` between the baseline and final audits was followed by a measured SEO improvement from 91 to 100 on both routes. Automated axe checks reported zero violations in the tested states. These results do not establish full WCAG conformance or configured-production Lighthouse scores.
 
-See the [technical report](REPORT.md) for evidence, test boundaries, deployment and rollback procedures, and reflection.
+The [technical report](REPORT.md#recorded-test-output) includes actual CI output and [safe failure examples](REPORT.md#safe-failure-and-user-visible-states), as well as test boundaries, deployment and rollback procedures, and reflection.
