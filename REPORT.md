@@ -93,18 +93,28 @@ Performance, accessibility and best-practices scores remained unchanged. The cra
 
 ## 4. Deployment and operations
 
-Production is hosted on Vercel under the independently linked reel-good-ai project. On 30 November 2026 deployment [dpl_AAN4qtnjwvWiQA4eXwNbQwZPDLXD](https://vercel.com/niknaxthegreek/reel-good-ai/AAN4qtnjwvWiQA4eXwNbQwZPDLXD) was verified READY on the application commit above. The stable domain is [reel-good-ai.vercel.app](https://reel-good-ai.vercel.app).
+Production is hosted on Vercel at [reel-good-ai.vercel.app](https://reel-good-ai.vercel.app). The configured deployment was verified READY on 30 November 2026. The latest documentation revision [55f6cc6](https://github.com/NiknaxTheGreek/reel-good-ai/commit/55f6cc677955caf1d25999e5ef1cf96860e13776) was also verified READY on 1 December 2026 in [Vercel](https://vercel.com/niknaxthegreek/reel-good-ai/F2NRsNrNVuQ6GZCThg5gEELfwAxh). Application code is unchanged from the audited revision d283d7e.
 
-| Release item | Status |
-| --- | --- |
-| Standalone repository and lockfile | Complete |
-| Git-linked Vercel production build | READY on verified application commit |
-| Seven required production environment variable names | Present; values not inspected |
-| Owner live confirmation of all three modes | Received |
-| Automated CI, coverage and accessibility evidence | Passed as recorded above |
-| Full configured production Lighthouse / screen-reader audit | Not independently recorded |
-| Rollback procedure | Documented; not exercised |
-| Runtime monitoring | Vercel runtime logs; no external monitoring configured or verified |
+### Deployment checklist and acceptance
+
+| Release item | Status | Evidence |
+| --- | --- | --- |
+| Public production URL accessible | Accepted | Owner confirmation, 1 December 2026 |
+| All three AI modes functional | Accepted | Owner confirmation, 30 November and 1 December 2026 |
+| Standalone repository and lockfile | Complete | Public repository; npm ci in CI |
+| Seven production environment variables | Configured | Names and scope verified; values not inspected |
+| Git-linked production build | READY | Vercel deployment records |
+| Automated tests and component coverage | Passed | CI run 46521159496; 23 unit/component and six browser tests; 75% UI-file criterion |
+| Performance thresholds | Passed | Local mobile Lighthouse performance 100 on both routes |
+| Automated accessibility | Passed within tested scope | Lighthouse accessibility 100; zero detected axe violations in audited states |
+| Safe failure and recovery | Implemented | Error handling, provider-error test and examples below |
+| Rollback | Documented | Procedure below; not exercised |
+| Runtime monitoring | Available | Vercel runtime logs; external monitoring not independently verified |
+| Full manual WCAG 2.1 AA and configured-production Lighthouse audit | Not independently verified | Recorded limitation |
+
+**Release acceptance:** Nicholas Perikli (project owner), 1 December 2026. The owner confirmed that the public application is accessible and all three AI modes work, and explicitly approved recording the deployment sign-off. Production functionality is accepted subject to the documented testing limitations. This is owner acceptance, not independent accessibility certification or assessor approval.
+
+This checklist is reconstructed from the supplied capstone requirements; the exact FE-11 template was not available for inspection.
 
 The scoped runtime-log query for error/fatal levels over the preceding 30 minutes returned no rows for the verified deployment; this is a limited observation, not proof that no errors occurred.
 

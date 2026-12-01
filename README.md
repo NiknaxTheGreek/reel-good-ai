@@ -151,4 +151,6 @@ The application is deployed on Vercel. On 30 November 2026 the project owner con
 
 Adding `public/robots.txt` between the baseline and final audits was followed by a measured SEO improvement from 91 to 100 on both routes. Automated axe checks reported zero violations in the tested states. These results do not establish full WCAG conformance or configured-production Lighthouse scores.
 
+Production functionality was accepted by the project owner on 1 December 2026, subject to the documented verification limitations. See the [deployment checklist and sign-off](REPORT.md#deployment-checklist-and-acceptance).
+
 The [technical report](REPORT.md#recorded-test-output) includes actual CI output and [safe failure examples](REPORT.md#safe-failure-and-user-visible-states), as well as test boundaries, deployment and rollback procedures, and reflection.
