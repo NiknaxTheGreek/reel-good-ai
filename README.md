@@ -154,3 +154,19 @@ Adding `public/robots.txt` between the baseline and final audits was followed by
 Production functionality was accepted by the project owner on 1 December 2026, subject to the documented verification limitations. See the [deployment checklist and sign-off](REPORT.md#deployment-checklist-and-acceptance).
 
 The [technical report](REPORT.md#recorded-test-output) includes actual CI output and [safe failure examples](REPORT.md#safe-failure-and-user-visible-states), as well as test boundaries, deployment and rollback procedures, and reflection.
+
+## Reflection
+
+### What was hardest and why?
+
+The most challenging aspect was integrating AI-generated recommendations with verified movie information while maintaining reliable application behaviour. Unlike conventional software logic, AI responses are probabilistic and require validation, factual verification and appropriate error handling.
+
+### What would I do differently next time?
+
+I would introduce automated testing, accessibility auditing and live deployment verification earlier in the development process. This would identify potential problems sooner and reduce the amount of verification required towards the end of the project.
+
+### What surprised me?
+
+The most surprising lesson was how much of a reliable AI-powered application depends on conventional software engineering rather than the language model itself. Input validation, API integration, state management, accessibility, error handling and deployment reliability are equally important to delivering a useful product.
+
+See [REPORT.md](REPORT.md#5-reflection-and-limitations) for the supporting technical context and remaining limitations.

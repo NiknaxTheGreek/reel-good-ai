@@ -1,6 +1,6 @@
 # Reel Good — Technical Report
 
-**Frontend AI Engineering capstone | Nicholas Perikli | 30 November 2026**
+**Frontend AI Engineering capstone | Nicholas Perikli | 1 December 2026**
 
 [Live application](https://reel-good-ai.vercel.app) · [Source repository](https://github.com/NiknaxTheGreek/reel-good-ai) · [Final automated verification evidence](https://github.com/NiknaxTheGreek/reel-good-ai/actions/runs/46521159496)
 
@@ -148,7 +148,19 @@ If a release regresses, open the new project's Vercel Deployments page, identify
 
 ## 5. Reflection and limitations
 
-A shared recommendation contract avoids three duplicated applications while making the modes meaningfully different. The combination of model reasoning and deterministic movie verification reduces invented factual metadata and enables traceable recommendations. Restricting inputs, results, timeouts and error handling keeps the system responsive and understandable. Automated tests exposed the need to separate deterministic verification from live provider behavior; the final owner acceptance complements but does not replace that evidence.
+### What was hardest and why?
+
+The most challenging aspect was integrating AI-generated recommendations with verified movie information while maintaining reliable application behaviour. Unlike conventional software logic, AI responses are probabilistic and require validation, factual verification and appropriate error handling.
+
+### What would I do differently next time?
+
+I would introduce automated testing, accessibility auditing and live deployment verification earlier in the development process. This would identify potential problems sooner and reduce the amount of verification required towards the end of the project.
+
+### What surprised me?
+
+The most surprising lesson was how much of a reliable AI-powered application depends on conventional software engineering rather than the language model itself. Input validation, API integration, state management, accessibility, error handling and deployment reliability are equally important to delivering a useful product.
+
+### Limitations and future work
 
 The main trade-offs are external provider availability and quotas, subjective taste, sparse favourites, compromises between viewers and limited coverage of account and favourites pages. Runtime throttling is local to an instance. The app does not promise regional streaming availability or perfect recommendations. Future improvements include distributed abuse controls, richer account/favourites tests, real-provider smoke tests using securely managed test accounts, an independent configured-production audit and broader assistive-technology testing.
 
